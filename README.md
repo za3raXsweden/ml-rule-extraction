@@ -59,12 +59,3 @@ These results describe a single run. Performance can vary with the random seed, 
 
 ChatGPT and Codex were used as AI assistants during development.
 
-## Local Development
-
-To run a local copy, start a static server from the repository directory using Python 3.
-
-```bash
-python3 -m http.server 8000 --bind 127.0.0.1
-```
-
-Open [http://127.0.0.1:8000/](http://127.0.0.1:8000/) in your browser.
