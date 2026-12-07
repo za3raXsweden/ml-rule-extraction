@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10121b">
+  <title>ML Rule Extraction Playground</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="./"><span class="logo" aria-hidden="true">⌘</span> Rule Extraction Lab</a>
+      <a class="guide-link" href="#how-it-works">How it works <span aria-hidden="true">↗</span></a>
+    </div>
+  </header>
+  <main>
+    <div class="intro">
+      <h1>ML Rule Extraction <span>Playground</span></h1>
+      <p>Train a Random Forest, extract readable IF–THEN rules, and see how closely they reproduce the model’s predictions.</p>
+    </div>
+    <div class="workspace">
+      <aside class="card controls">
+        <h2>Experiment settings</h2>
+        <form id="settings">
+          <fieldset>
+            <legend>Dataset</legend>
+            <label for="count">Data points <output for="count" id="count-value">600</output></label>
+            <input id="count" type="range" min="100" max="2000" step="50" value="600">
+            <label for="noise">Label noise <output for="noise" id="noise-value">8%</output></label>
+            <input id="noise" type="range" min="0" max="50" value="8">
+            <label class="seed" for="seed">Random seed <input id="seed" type="number" min="0" max="4294967295" step="1" value="42" required></label>
+          </fieldset>
+          <fieldset>
+            <legend>Decision Tree Surrogate</legend>
+            <label for="depth">Maximum tree depth <output for="depth" id="depth-value">4</output></label>
+            <input id="depth" type="range" min="1" max="8" value="4">
+            <label for="leaf">Minimum leaf size <output for="leaf" id="leaf-value">8</output></label>
+            <input id="leaf" type="range" min="1" max="50" value="8">
+          </fieldset>
+          <fieldset>
+            <legend>Greedy Rule Mining</legend>
+            <label for="precision">Minimum precision <output for="precision" id="precision-value">85%</output></label>
+            <input id="precision" type="range" min="50" max="100" value="85">
+            <label for="coverage">Minimum coverage <output for="coverage" id="coverage-value">5%</output></label>
+            <input id="coverage" type="range" min="1" max="100" value="5">
+          </fieldset>
+          <button type="submit" class="run"><span aria-hidden="true">▶</span> Run experiment</button>
+          <p id="status" role="status"></p>
+        </form>
+      </aside>
+
+      <section class="card visualization" aria-labelledby="chart-title">
+        <div class="chart-heading">
+          <div><h2 id="chart-title">Decision regions</h2><p id="chart-description">Random Forest predictions across the feature space.</p></div>
+          <label class="view-label" for="view">View
+            <select id="view">
+              <option value="forest">Random Forest</option>
+              <option value="actual">Dataset labels</option>
+              <option value="0">Decision Tree Surrogate</option>
+              <option value="1">Greedy Rule Mining</option>
+            </select>
+          </label>
+        </div>
+        <div class="plot">
+          <canvas id="chart" aria-label="Two-dimensional classification chart. Blue represents class 0 and purple represents class 1."></canvas>
+          <div id="tooltip" class="tooltip" hidden></div>
+        </div>
+        <div class="chart-footer">
+          <div class="legend"><span><i class="class-zero"></i>Class 0</span><span><i class="class-one"></i>Class 1</span></div>
+          <button type="button" class="clear" id="clear" hidden>Clear selected rule</button>
+          <span id="plot-note">Points show held-out data</span>
+        </div>
+      </section>
+    </div>
+
+    <section class="comparison" aria-labelledby="comparison-title">
+      <div class="section-heading">
+        <h2 id="comparison-title">Compare extraction methods</h2>
+        <p>Fidelity measures agreement with the forest on held-out data. Select a rule to highlight its region.</p>
+      </div>
+      <div class="method-grid" id="methods"></div>
+    </section>
+
+    <section id="how-it-works" class="card guide">
+      <h2>How it works</h2>
+      <div class="guide-grid">
+        <div><h3>Train the forest</h3><p>Generate points with two features. Points inside a circle belong to class 1 before noise flips some labels. A 25-tree Random Forest learns from 70% of the points and predicts by majority vote.</p></div>
+        <div><h3>Extract the rules</h3><p>The surrogate learns a single tree from the forest’s predictions. Each path to a leaf becomes a rule. Greedy mining adds conditions that raise precision, then removes the rows assigned to each chosen rule.</p></div>
+        <div><h3>Evaluate agreement</h3><p>Use the remaining 30% to compare each method with the forest. Coverage is the share assigned to a rule, precision is the share of those assignments that agree, and support is the share of all points both assigned and in agreement.</p></div>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
