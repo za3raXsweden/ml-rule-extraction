@@ -1,16 +1,14 @@
 # ML Rule Extraction Playground
 
-Train a small Random Forest and compare two ways to explain its predictions with human-readable IF–THEN rules. The app runs in your browser using HTML, CSS, vanilla JavaScript, and Canvas.
+**[Open the Live Demo](https://za3raxsweden.github.io/ml-rule-extraction/)**
 
-## Run locally
+The live demo runs a default experiment as soon as it loads. Change the settings and select **Run experiment** to see how data noise and rule constraints affect the explanations.
 
-From the repository directory in Ubuntu WSL2:
+## Project overview
 
-```bash
-python3 -m http.server 8000 --bind 127.0.0.1
-```
+This interactive Explainable AI (XAI) project shows how a Random Forest’s predictions can be approximated with human-readable IF–THEN rules. It compares a Decision Tree Surrogate with Greedy Rule Mining so you can inspect where each explanation agrees with the forest, how much of the dataset its rules cover, and how many rules it takes.
 
-Open [http://localhost:8000](http://localhost:8000) in your browser. The default experiment runs on load. Change the controls and select **Run experiment** to apply them.
+The application uses HTML, CSS, vanilla JavaScript, and Canvas. GitHub Pages serves the static files, and all training, rule extraction, and visualization run in the browser. The project has zero runtime infrastructure costs.
 
 ## What the experiment does
 
@@ -33,6 +31,17 @@ Greedy thresholds apply during training, so measured evaluation precision and co
 
 Use the **View** selector to switch between the original dataset labels, the forest, and either extraction method. For the model views, colored tiles show predictions across the feature space and dots show held-out points. Hover over a dot to inspect its labels. Select a rule to highlight the region where that rule is the first match.
 
+## Experiment results
+
+One experiment used a dataset of 1,000 points with a 10% label noise setting.
+
+| Method | Fidelity | Coverage | Rules |
+| --- | ---: | ---: | ---: |
+| Decision Tree Surrogate | 90% | 100% | 9 |
+| Greedy Rule Mining | 86.7% | 77.7% | 9 |
+
+These results describe a single run. Performance can vary with the random seed, dataset size, label noise, and rule settings.
+
 ## Four-minute walkthrough
 
 - **0:00–0:45** Show the generated labels and explain how noise flips labels. Switch to the Random Forest view.
@@ -45,3 +54,17 @@ Use the **View** selector to switch between the original dataset labels, the for
 - `index.html` contains the settings, chart, comparison, and explanations.
 - `style.css` styles the dashboard and stacks panels on narrow screens.
 - `app.js` starts with data generation, tree and forest training, rule extraction, and evaluation. `runExperiment` ties the pipeline together. `startPlayground` handles controls and Canvas drawing.
+
+## AI-assisted development
+
+ChatGPT and Codex were used as AI assistants during development.
+
+## Local Development
+
+To run a local copy, start a static server from the repository directory using Python 3.
+
+```bash
+python3 -m http.server 8000 --bind 127.0.0.1
+```
+
+Open [http://127.0.0.1:8000/](http://127.0.0.1:8000/) in your browser.
